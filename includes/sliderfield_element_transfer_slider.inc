@@ -31,7 +31,7 @@ function _sliderfield_element_info_transfer_slider() {
 
 /**
  * Processes transfer slider: add textfields
- * @param unknown_type $element
+ * @param array $element
  */
 function sliderfield_transfer_slider_process($element) {
   $element['#tree'] = TRUE;
