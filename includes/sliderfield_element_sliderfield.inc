@@ -108,12 +108,12 @@ function _sliderfield_element_info_sliderfield() {
     /**
      * Display a hint/bubble near each slider handle showing the value of that handle
      */
-	'#display_bubble' => FALSE,
-	/**
-	* Format of the displayed values in bubble/hint, The usage is mostly for showing $,% or other signs near the value. Use %{value}% as slider value
-	* For range slider it can have two values separated by || like "$%{value}%MIN||$%{value}%MAX"
-	*/
-	'#display_bubble_format' => '%{value}%',
+  '#display_bubble' => FALSE,
+  /**
+  * Format of the displayed values in bubble/hint, The usage is mostly for showing $,% or other signs near the value. Use %{value}% as slider value
+  * For range slider it can have two values separated by || like "$%{value}%MIN||$%{value}%MAX"
+  */
+  '#display_bubble_format' => '%{value}%',
     /**
      * Acceptable types are the same as css with and height and it will be used as width
      * or height depending on #orientation
@@ -194,18 +194,10 @@ function _sliderfield_element_info_sliderfield() {
 
 /**
  * Processes transfer slider: add textfields
- * @param unknown_type $element
+ * @param array $element
  */
-function _sliderfield_element_sliderfield_structure($element, &$form_state) {
+function _sliderfield_element_sliderfield_structure($element) {
   $element['#tree'] = TRUE;
-  /*
-  $values = NULL;
-  $input = NULL;
-  if (isset($form_state['values'])) {
-    $values = backdrop_array_get_nested_value($form_state['values'], $element['#parents']);
-    $input = backdrop_array_get_nested_value($form_state['input'], $element['#parents']);
-  }
-  */
 
   if (is_array($element['#value'])) {
     $value = isset($element['#value']['value']) ? $element['#value']['value'] : NULL;
@@ -224,12 +216,6 @@ function _sliderfield_element_sliderfield_structure($element, &$form_state) {
     $element['slider'] = array(
       '#type' => 'container'
     );
-    /*
-    $element['slider']['title'] = array(
-      '#type'             => 'item',
-      '#markup'    => '<label>' . $element['#title'] . '</label>'
-    );
-    */
   }
 
   if (!is_null($value) && $value !== '') {
@@ -353,11 +339,12 @@ function _sliderfield_element_sliderfield_structure($element, &$form_state) {
     );
   }
 
- $_attributes_new = array('class' => array('sliderfield-container', $element['#slider_style']), 'style' => $style);
- if (isset($element['#attributes']) && is_array($element['#attributes'])) {
-   $_attributes_new = backdrop_array_merge_deep($_attributes_new, $element['#attributes']);
- }
- // Create markup for slider container
+  $_attributes_new = array('class' => array('sliderfield-container', $element['#slider_style']), 'style' => $style);
+  if (isset($element['#attributes']) && is_array($element['#attributes'])) {
+    $_attributes_new = backdrop_array_merge_deep($_attributes_new, $element['#attributes']);
+  }
+
+  // Create markup for slider container
   $element['container'] = array(
     '#type' => 'container',
     '#attributes' => $_attributes_new,
@@ -374,11 +361,11 @@ function _sliderfield_element_sliderfield_structure($element, &$form_state) {
               'adjust_field_min_css_selector' => $element['#adjust_field_min'],
               'adjust_field_max_css_selector' => $element['#adjust_field_max'],
               'disabled' => $element['#disabled'],
-              'max' => $element['#max'] * 1,
-              'min' => $element['#min'] * 1,
+              'max' => (int) $element['#max'] * 1,
+              'min' => (int) $element['#min'] * 1,
               'orientation' => $element['#orientation'],
               'range' => $element['#range'],
-              'step' => $element['#step'] * 1,
+              'step' => (int) $element['#step'] * 1,
               'display_inputs' => $element['#display_inputs'],
               'display_values_format' => $element['#display_values_format'],
               'display_bubble' => $element['#display_bubble'],'display_bubble' => $element['#display_bubble'],
@@ -437,18 +424,15 @@ function _sliderfield_element_sliderfield_structure($element, &$form_state) {
     );
   }
 
-  //$element = ajax_pre_render_element($element);
-  //dpm($element);
-
   return $element;
 }
 
 /**
  * Processes transfer slider: add textfields
- * @param unknown_type $element
+ * @param array $element
  */
 function _sliderfield_sliderfield_process($element, &$form_state) {
-  $element = _sliderfield_element_sliderfield_structure($element, $form_state);
+  $element = _sliderfield_element_sliderfield_structure($element);
   $element['#process_called'] = TRUE;
   return $element;
 }
@@ -490,9 +474,9 @@ function sliderfield_sliderfield_validate($element, &$form_state) {
 /**
  * Theme output of sliderfield
  *
- * @param array $element
+ * @param array $variables
  */
-function theme_sliderfield_sliderfield($vars) {
+function theme_sliderfield_sliderfield($variables) {
   if (!isset($variables['element']['#process_called']) && 1==0) {
     $element = _sliderfield_element_sliderfield_structure($variables['element']);
     $html = '';
@@ -503,9 +487,6 @@ function theme_sliderfield_sliderfield($vars) {
     return $html;
   }
 }
-
-
-
 
 /**
  *
@@ -575,7 +556,7 @@ function _sliderfield_field_widget_info_sliderfield() {
           /**
            * Format of the displayed value in bubble/hint
            * The usage is mostly for showing $,% or other signs near the value
-		   * For range slider it can have two values separated by || like "$%{value}%MIN||$%{value}%MAX"
+       * For range slider it can have two values separated by || like "$%{value}%MIN||$%{value}%MAX"
            */
           'display_bubble_format' => '%{value}%',
           /**
@@ -592,7 +573,7 @@ function _sliderfield_field_widget_info_sliderfield() {
            * Multiple types supported:
            *   0/False: Disabled.
            *   "separate" : Enabled. Uses field's multi value feature to store the values, currently only 2 values are supported.
-		   *        A separate handle for each value will be shown on slider
+       *        A separate handle for each value will be shown on slider
            */
           'multi_value' => FALSE,
           /**
@@ -648,7 +629,7 @@ function _sliderfield_field_widget_settings_form_sliderfield($field = NULL, $ins
     );
 
     if (!is_null($field) && !is_null($instance)) {
-      $entity_fields = field_info_instances($instance['entity_type'], $instance['bundle']);
+      $entity_fields = (array) field_info_instances($instance['entity_type'], $instance['bundle']);
       $all_fields = field_info_fields();
       $supported_field_types = array('number_decimal', 'number_integer', 'number_float');
       $valid_fields = array();
@@ -741,7 +722,7 @@ function _sliderfield_field_widget_settings_form_sliderfield($field = NULL, $ins
       '#description' => t('If enabled display the current values of slider as simple text.'),
       '#default_value' => $settings['display_values']
     );
-	if (!isset($settings['display_values_format'])) $settings['display_values_format'] = '%{value}%';
+  if (!isset($settings['display_values_format'])) $settings['display_values_format'] = '%{value}%';
     $form['sliderfield_settings']['display_values_format'] = array(
       '#type' => 'textfield',
       '#title' => t('Display Values Format'),
@@ -749,17 +730,17 @@ function _sliderfield_field_widget_settings_form_sliderfield($field = NULL, $ins
       '#description' => t('Format of the displayed values, The usage is mostly for showing $,% or other signs near the value. Use %{value}% as slider value'),
       '#default_value' => $settings['display_values_format']
     );
-	if (!isset($settings['display_bubble'])) $settings['display_bubble'] = FALSE;
+  if (!isset($settings['display_bubble'])) $settings['display_bubble'] = FALSE;
     $form['sliderfield_settings']['display_bubble'] = array(
       '#type' => 'checkbox',
       '#title' => t('Display bubble/hint'),
       '#description' => t('Display a hint/bubble near each slider handle showing the value of that handle.'),
       '#default_value' => $settings['display_bubble']
     );
-	if (!isset($settings['display_bubble_format'])) $settings['display_bubble_format'] = '%{value}%';
+  if (!isset($settings['display_bubble_format'])) $settings['display_bubble_format'] = '%{value}%';
     $form['sliderfield_settings']['display_bubble_format'] = array(
       '#type' => 'textfield',
-	  '#size' => 15,
+    '#size' => 15,
       '#title' => t('Display bubble/hint format'),
       '#description' => t('Format of the displayed values in bubble/hint, The usage is mostly for showing $,% or other signs near the value. Use %{value}% as slider value. For range slider it can have two values separated by || like "$%{value}%MIN||$%{value}%MAX"'),
       '#default_value' => $settings['display_bubble_format']
@@ -846,7 +827,7 @@ function _sliderfield_field_widget_form(&$form, &$form_state, $field, $instance,
       if (!is_null($field)) {
         $multiple = $field['cardinality'] > 1 || $field['cardinality'] == FIELD_CARDINALITY_UNLIMITED;
       }
-	  //$has_value = isset($items[0][$value_key]);
+    //$has_value = isset($items[0][$value_key]);
 
       $settings = $instance['widget']['settings']['sliderfield_settings'];
       $value = NULL;
@@ -917,10 +898,10 @@ function sliderfield_sliderfield_container_validate($element, &$form_state) {
     }
     $element_max_value = $form_state_value;
     $element['#max'] = $element_max_value;
-	$field_state = field_form_get_state($element['#field_parents'], $element['#field_name'], $element['#language'], $form_state);
+    $field_state = (array) field_form_get_state($element['#field_parents'], $element['#field_name'], $element['#language'], $form_state);
     $field_state['instance']['settings']['max'] = $element['#max'];
-	field_form_set_state($element['#field_parents'], $element['#field_name'], $element['#language'], $form_state, $field_state);
-	$s = field_widget_instance($element, $form_state);
+  field_form_set_state($element['#field_parents'], $element['#field_name'], $element['#language'], $form_state, $field_state);
+  $s = field_widget_instance($element, $form_state);
   }
   if (isset($element['value']['container']['min_value'])) {
     $form_state_value = $form_state['values'];
@@ -1017,7 +998,7 @@ function _sliderfield_sliderfield_widget_field_widget_form_alter(&$element, &$fo
   if ($instance['widget']['type'] == 'sliderfield') {
   }
   if ($instance['widget']['type'] == 'number') {
-    $entity_fields = field_info_instances($instance['entity_type'], $instance['bundle']);
+    $entity_fields = (array) field_info_instances($instance['entity_type'], $instance['bundle']);
     if (array_key_exists($instance['field_name'], $entity_fields)) {
       $element['value']['#process'][] = '_sliderfield_sliderfield_widget_adjust_process';
     }
@@ -1028,7 +1009,7 @@ function _sliderfield_sliderfield_widget_field_widget_form_alter(&$element, &$fo
  * Helper function to add css class to adjustment elements.
  */
 function _sliderfield_sliderfield_widget_adjust_process($element, &$form_state, $form) {
-  $instance = field_widget_instance($element, $form_state);
+  $instance = (array) field_widget_instance($element, $form_state);
   $widget_settings = $instance['widget']['settings'];
   $element['#attributes']['class'][] = 'sliderfield-field-adjust-'.backdrop_clean_css_identifier($element['#field_name']);
   return $element;
